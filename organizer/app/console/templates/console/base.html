@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>{% block title %}Organizer Console{% endblock %} · OffSec-Journal</title>
+  <link rel="stylesheet" href="{{ url_for('console.static', filename='console.css') }}">
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="{{ url_for('console.home') }}">
+        <span class="brand-mark">OJ</span>
+        <span><strong>OffSec-Journal</strong><small>Organizer 2.x</small></span>
+      </a>
+      <div class="nav-label">Workspace</div>
+      <nav>
+        {% if g.console_user and g.console_user.roles %}
+          {% if 'admin' in g.console_user.role_names() %}
+            <a href="{{ url_for('console.home') }}" class="{{ 'active' if request.endpoint == 'console.home' else '' }}">Overview</a>
+            <a href="{{ url_for('console.users') }}" class="{{ 'active' if request.endpoint == 'console.users' else '' }}">Users</a>
+            <a href="{{ url_for('console.teams') }}" class="{{ 'active' if request.endpoint == 'console.teams' else '' }}">Teams</a>
+            <a href="{{ url_for('console.workspaces') }}" class="{{ 'active' if request.endpoint == 'console.workspaces' else '' }}">Workspaces</a>
+          {% endif %}
+          {% if 'admin' in g.console_user.role_names() or g.console_user.roles|selectattr('role.name', 'equalto', 'editor')|list %}
+            <a href="{{ url_for('console.approvals') }}" class="{{ 'active' if request.endpoint == 'console.approvals' else '' }}">Approvals</a>
+            <a href="{{ url_for('console.taxonomy') }}" class="{{ 'active' if request.endpoint == 'console.taxonomy' else '' }}">Categories & sections</a>
+          {% endif %}
+        {% endif %}
+      </nav>
+      <div class="sidebar-foot">
+        <span class="status-dot"></span> Development instance
+        <small>Version 2.0.0-dev</small>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div><span class="eyebrow">CONTROL PLANE</span><strong>{% block page_heading %}Administration{% endblock %}</strong></div>
+        {% if g.console_user %}
+          <div class="account-chip">
+            <span class="avatar">{{ g.console_user.username[:1]|upper }}</span>
+            <span>{{ g.console_user.username }}</span>
+            <form method="post" action="{{ url_for('console.logout') }}">
+              <input type="hidden" name="csrf_token" value="{{ session.get('csrf_token', '') }}">
+              <button class="link-button" type="submit">Sign out</button>
+            </form>
+          </div>
+        {% endif %}
+      </header>
+
+      <section class="content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="flash-stack">
+              {% for category, message in messages %}
+                <div class="flash {{ category }}">{{ message }}</div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+      </section>
+    </main>
+  </div>
+</body>
+</html>

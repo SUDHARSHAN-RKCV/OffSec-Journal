@@ -1,0 +1,25 @@
+{% extends 'console/base.html' %}
+{% block title %}Overview{% endblock %}
+{% block page_heading %}Overview{% endblock %}
+{% block content %}
+  <div class="page-intro">
+    <div><span class="eyebrow">ADMINISTRATOR</span><h1>Platform overview</h1><p class="muted">A live snapshot of identity, teams, workspaces and repository taxonomy.</p></div>
+    <a class="secondary-button" href="{{ url_for('console.approvals') }}">Review pending approvals</a>
+  </div>
+  <div class="metric-grid">
+    <article class="metric-card"><span>Total users</span><strong>{{ counts.users }}</strong><small>{{ counts.active }} active</small></article>
+    <article class="metric-card attention"><span>Admin approvals</span><strong>{{ counts.pending_admin }}</strong><small>Waiting for authentication review</small></article>
+    <article class="metric-card attention"><span>Editor approvals</span><strong>{{ counts.pending_editor }}</strong><small>Waiting for Contributor authorization</small></article>
+    <article class="metric-card"><span>Teams</span><strong>{{ counts.teams }}</strong><small>Registered teams</small></article>
+    <article class="metric-card"><span>Workspaces</span><strong>{{ counts.workspaces }}</strong><small>Shared and team-private</small></article>
+    <article class="metric-card"><span>Taxonomy</span><strong>{{ counts.categories }} / {{ counts.sections }}</strong><small>Categories / sections</small></article>
+  </div>
+  <section class="panel">
+    <div class="panel-heading"><div><h2>Recently registered users</h2><p class="muted">Latest account requests and status changes.</p></div><a href="{{ url_for('console.users') }}">User management →</a></div>
+    {% if recent_users %}
+      <div class="table-wrap"><table><thead><tr><th>Account</th><th>Email</th><th>Requested access</th><th>Status</th><th>Registered</th></tr></thead><tbody>
+      {% for item in recent_users %}<tr><td><strong>{{ item.username }}</strong></td><td>{{ item.email }}</td><td>{{ item.requested_access|title }}</td><td><span class="status-pill {{ item.status|lower }}">{{ item.status.replace('_', ' ') }}</span></td><td>{{ item.created_at.strftime('%Y-%m-%d %H:%M') }}</td></tr>{% endfor %}
+      </tbody></table></div>
+    {% else %}<p class="empty-state">No registered users yet.</p>{% endif %}
+  </section>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends 'console/base.html' %}
+{% block title %}Teams{% endblock %}
+{% block page_heading %}Team management{% endblock %}
+{% block content %}
+  <div class="page-intro"><div><span class="eyebrow">GLOBAL ADMIN</span><h1>Teams</h1><p class="muted">Create teams and manage membership for private workspaces.</p></div></div>
+  <div class="two-column">
+    <section class="panel"><h2>Create a team</h2><form method="post" class="form-stack"><input type="hidden" name="csrf_token" value="{{ session.get('csrf_token', '') }}"><input type="hidden" name="action" value="create"><label>Team name<input name="name" maxlength="120" required></label><label>Slug<input name="slug" maxlength="140" placeholder="Generated from team name if blank"></label><label>Description<textarea name="description" rows="3"></textarea></label><button class="primary-button" type="submit">Create team</button></form></section>
+    <section class="panel"><h2>Add a member</h2><form method="post" class="form-stack"><input type="hidden" name="csrf_token" value="{{ session.get('csrf_token', '') }}"><input type="hidden" name="action" value="add_member"><label>Team<select name="team_id" required><option value="">Choose team</option>{% for item in teams %}<option value="{{ item.id }}">{{ item.name }}</option>{% endfor %}</select></label><label>Eligible user<select name="user_id" required><option value="">Choose user</option>{% for item in active_users %}<option value="{{ item.id }}">{{ item.username }} · {{ item.email }} · {{ item.status.replace('_', ' ') }}</option>{% endfor %}</select></label><button class="primary-button" type="submit" {% if not teams or not active_users %}disabled{% endif %}>Add team member</button></form></section>
+  </div>
+  <section class="panel"><div class="panel-heading"><div><h2>Registered teams</h2><p class="muted">Membership and associated private workspaces.</p></div><span class="count-chip">{{ teams|length }} teams</span></div>
+    <div class="table-wrap"><table><thead><tr><th>Team</th><th>Slug</th><th>Members</th><th>Private workspaces</th><th>Description</th></tr></thead><tbody>
+    {% for item in teams %}<tr><td><strong>{{ item.name }}</strong></td><td><code>{{ item.slug }}</code></td><td>{{ item.members|length }}</td><td>{{ item.workspaces|length }}</td><td>{{ item.description or '—' }}</td></tr>{% else %}<tr><td colspan="5" class="empty-state">No teams created yet.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </section>
+{% endblock %}

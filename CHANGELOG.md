@@ -7,9 +7,11 @@ This project uses a forward-looking release plan. Items under **Planned** or **P
 ## [Unreleased] - Organizer 2.x planning
 
 ### Direction
+
 Evolve OffSec-Journal from a structured, Git-based cybersecurity research archive into a centralized, multi-user knowledge and document management platform while preserving the repository's existing research content and domain organization.
 
 ### Architecture decisions
+
 - Build on the existing OffSec-Journal repository; do not replace the research archive with a clean-room project.
 - Retain the existing knowledge domains: Labs, Offensive Security, Defensive Security, Malware Analysis, Threat Intelligence, Scripts and Tools, and Reports.
 - Introduce a browser-based management interface backed by a central Flask application and versioned REST API.
@@ -21,6 +23,7 @@ Evolve OffSec-Journal from a structured, Git-based cybersecurity research archiv
 - Defer AI-assisted features until a later release and suitable hardware is available.
 
 ### Access and approval model
+
 - Viewer accounts require Admin authentication approval before access is activated.
 - Contributor accounts require both Admin authentication approval and Editor authorization approval.
 - Contributor permissions are restricted to the categories and sections assigned by an Editor.
@@ -28,6 +31,7 @@ Evolve OffSec-Journal from a structured, Git-based cybersecurity research archiv
 - Editors cannot bypass the Admin authentication approval stage.
 
 ### Distributed ingestion decisions
+
 - A central server is the authority for validation, processing, classification, destination selection, and final storage.
 - Upload-only node agents monitor configured local drop-zone directories and initiate uploads to the central server. The central server does not poll node filesystems.
 - Nodes support LAN and remote connectivity.
@@ -43,6 +47,7 @@ The following two releases are the current planned milestones. Scope may be adju
 ## [2.0.0] - Planned: Platform foundation
 
 ### Planned
+
 - Establish the application structure using a Flask app factory, configuration management, logging, and error handling.
 - Add PostgreSQL integration, SQLAlchemy models, and database migrations.
 - Implement local user registration, login, logout, and account lifecycle management.
@@ -55,6 +60,7 @@ The following two releases are the current planned milestones. Scope may be adju
 - Preserve and document migration paths from the existing repository structure.
 
 ### Acceptance criteria
+
 - Unapproved accounts cannot access repository content.
 - A Contributor cannot become active until both required approvals are recorded.
 - A Contributor cannot access or submit to sections outside their assigned scope.
@@ -65,6 +71,7 @@ The following two releases are the current planned milestones. Scope may be adju
 ## [2.1.0] - Planned: Document management, processing, and distributed ingestion
 
 ### Planned
+
 - Add browser-based file and folder operations: browse, upload, download, preview, rename, move, and delete.
 - Add soft-delete/recycle-bin and restore workflows, plus document version and metadata history.
 - Add storage adapters for local filesystem and configured network/object storage.
@@ -82,6 +89,7 @@ The following two releases are the current planned milestones. Scope may be adju
 - Test interrupted transfers, offline nodes, revoked credentials, duplicate submissions, and archive failures.
 
 ### Acceptance criteria
+
 - Users can only list, preview, download, modify, or delete documents they are authorized to access.
 - Deleting a category or section cannot silently delete its documents.
 - Storage backend changes do not break logical document references.
@@ -93,6 +101,7 @@ The following two releases are the current planned milestones. Scope may be adju
 - A revoked node credential cannot initiate new uploads.
 
 ## Later roadmap (not committed to a release)
+
 - AI-assisted search, summarization, tagging, and knowledge retrieval after suitable compute hardware is available.
 - Additional identity providers and enterprise authentication options.
 - High availability and horizontal scaling beyond the initial single-central-instance deployment.
@@ -109,6 +118,7 @@ The Organizer 2.x platform capabilities above are planned work; they should not 
 ## Changelog maintenance
 
 For each release:
+
 1. Move completed items from the relevant Planned section into a dated released section.
 2. Record user-visible additions, changes, fixes, and security-relevant updates.
 3. Keep future work under the release pipeline.
