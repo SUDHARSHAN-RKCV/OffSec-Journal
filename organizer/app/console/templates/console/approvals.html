@@ -1,0 +1,44 @@
+{% extends 'console/base.html' %}
+{% block title %}Approvals{% endblock %}
+{% block page_heading %}Approval centre{% endblock %}
+{% block content %}
+  <div class="page-intro"><div><span class="eyebrow">{{ stage.replace('_', ' ') }}</span><h1>Approval centre</h1><p class="muted">Each approval stage is handled by its designated role. Decisions are recorded against the account.</p></div></div>
+  {% if not pending_users %}
+    <section class="panel empty-state"><h2>Nothing waiting for review</h2><p class="muted">There are no pending requests in your approval queue.</p></section>
+  {% else %}
+    <div class="approval-list">
+    {% for item in pending_users %}
+      <article class="panel approval-card">
+        <div class="approval-head"><div><span class="eyebrow">{{ item.requested_access|title }} request</span><h2>{{ item.username }}</h2><p class="muted">{{ item.email }} · Submitted {{ item.created_at.strftime('%Y-%m-%d %H:%M') }}</p></div><span class="status-pill {{ item.status|lower }}">{{ item.status.replace('_', ' ') }}</span></div>
+        {% if stage == 'ADMIN_AUTHENTICATION' %}
+          <p>Confirm the account request before granting access. Contributor requests move to the Editor authorization queue after approval.</p>
+          <form method="post" action="{{ url_for('console.console_admin_decision', user_id=item.id) }}" class="form-stack">
+            <input type="hidden" name="csrf_token" value="{{ session.get('csrf_token', '') }}">
+            <label>Review remarks<textarea name="remarks" rows="2" maxlength="2000" placeholder="Optional review notes"></textarea></label>
+            <div class="button-row"><button class="primary-button" name="approve" value="yes" type="submit">Approve authentication</button><button class="danger-button" name="approve" value="no" type="submit">Reject request</button></div>
+          </form>
+        {% else %}
+          <p>Assign one or more active sections in your Editor workspaces. Approval activates Contributor access only within those assigned scopes.</p>
+          {% if not pending_section_options.get(item.id|string, []) %}<p class="help-text">No eligible sections are available. For private workspaces, ask an Admin to add this pending Contributor to the owning team first.</p>{% endif %}
+          <form method="post" action="{{ url_for('console.console_editor_decision', user_id=item.id) }}" class="form-stack">
+            <input type="hidden" name="csrf_token" value="{{ session.get('csrf_token', '') }}">
+            <label>Sections to authorize
+              <select name="section_ids" multiple size="5" {% if not pending_section_options.get(item.id|string, []) %}disabled{% endif %}>
+                {% for workspace, category, section in pending_section_options.get(item.id|string, []) %}
+                  <option value="{{ section.id }}">{{ workspace.name }} / {{ category.name }} / {{ section.name }}</option>
+                {% endfor %}
+              </select>
+              <small class="help-text">Use Ctrl (Windows) to select multiple sections. Sections in private workspaces appear only after the Admin adds this Contributor to the owning team.</small>
+            </label>
+            <label>Workspace for rejection
+              <select name="workspace_id"><option value="">Select workspace if rejecting</option>{% for workspace in editor_workspaces %}<option value="{{ workspace.id }}">{{ workspace.name }}</option>{% endfor %}</select>
+            </label>
+            <label>Review remarks<textarea name="remarks" rows="2" maxlength="2000" placeholder="Optional review notes"></textarea></label>
+            <div class="button-row"><button class="primary-button" name="approve" value="yes" type="submit" {% if not pending_section_options.get(item.id|string, []) %}disabled{% endif %}>Authorize selected sections</button><button class="danger-button" name="approve" value="no" type="submit">Reject request</button></div>
+          </form>
+        {% endif %}
+      </article>
+    {% endfor %}
+    </div>
+  {% endif %}
+{% endblock %}

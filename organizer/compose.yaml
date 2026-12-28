@@ -1,0 +1,31 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-offsec_journal}
+      POSTGRES_USER: ${POSTGRES_USER:-organizer_app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in organizer/.env}
+    volumes:
+      - organizer-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-organizer_app} -d ${POSTGRES_DB:-offsec_journal}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build: .
+    restart: unless-stopped
+    environment:
+      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in organizer/.env}
+      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL in organizer/.env}
+      MAX_CONTENT_LENGTH: ${MAX_CONTENT_LENGTH:-52428800}
+    ports:
+      - "${ORGANIZER_PORT:-8000}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  organizer-postgres:
